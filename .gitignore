@@ -1,0 +1,8 @@
+node_modules
+dist/
+public/vision/
+.venv/
+__pycache__/
+*.sqlite3*
+.DS_Store
+.taste-skill/

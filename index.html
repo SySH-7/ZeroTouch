@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-type="software">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="description" content="A camera-powered, hands-free target range.">
+    <meta name="page-type" content="software">
+    <meta name="site-kind" content="gaming">
+    <meta name="theme-color" content="#101412">
+    <meta property="og:title" content="ZeroTouch · 零触点">
+    <meta property="og:description" content="A hands-free target range">
+    <link rel="icon" href="./mark.svg" type="image/svg+xml">
+    <title>ZeroTouch</title>
+  </head>
+  <body>
+    <div id="stage" class="stage" aria-hidden="true"></div>
+    <div class="screen-fx" aria-hidden="true"></div>
+    <div id="fatal" class="fatal" role="alert" hidden></div>
+    <main id="menu" class="menu">
+      <header class="menu-head">
+        <div class="signature"><span class="brand-mark" aria-hidden="true"></span><strong>ZERO<span>TOUCH</span></strong></div>
+        <nav aria-label="主菜单">
+          <button class="nav-control" data-open="guide"><span class="tiny-key">?</span> 操作指南</button>
+          <button class="nav-control" data-open="settings"><span class="tiny-key">⚙</span> 设置</button>
+        </nav>
+      </header>
+
+      <div class="menu-body" data-enter>
+        <p class="kicker"><span class="short-rule"></span> 手势交互射击靶场</p>
+        <h1 aria-label="ZeroTouch">ZERO<span>TOUCH</span><i aria-hidden="true"></i></h1>
+        <p class="subtitle">零触点<span></span>用双手进入靶场</p>
+
+        <fieldset class="view-switch">
+          <legend>选择游戏视角</legend>
+          <label>
+            <input type="radio" name="view" value="arcade" checked>
+            <span class="mode-name">街机</span><span class="mode-en">ARCADE</span>
+            <span class="mode-caption">固定镜头，移动准星</span>
+          </label>
+          <label>
+            <input type="radio" name="view" value="immersive">
+            <span class="mode-name">沉浸</span><span class="mode-en">IMMERSIVE</span>
+            <span class="mode-caption">固定准星，移动镜头</span>
+          </label>
+        </fieldset>
+
+        <div class="menu-actions">
+          <button id="start" class="button primary" disabled>进入靶场 <span aria-hidden="true">↗</span></button>
+          <button class="button secondary" data-open="camera"><span class="cam-icon" aria-hidden="true"></span> <span id="camera-button-label">连接摄像头</span></button>
+        </div>
+      </div>
+
+      <div class="range-label" aria-hidden="true"><span>FREE RANGE</span><strong>训练舱</strong></div>
+      <footer class="menu-foot">
+        <div><span class="lamp" data-camera-lamp></span><span id="menu-input-state">键鼠可用</span></div>
+        <span>摄像头画面仅在本机处理</span>
+      </footer>
+    </main>
+
+    <div id="hud" class="hud" hidden>
+      <div class="hud-top">
+        <div class="hud-zone"><div class="hud-lane">自由靶场</div><span id="view-readout" class="hud-view">ARCADE</span></div>
+        <section class="score" aria-label="实时成绩">
+          <div><span>命中 / 射击</span><strong id="hits">00 / 00</strong></div>
+          <div><span>命中率</span><strong id="accuracy">—</strong></div>
+          <div><span>连击</span><strong id="streak">00</strong></div>
+        </section>
+        <button id="pause" class="button quiet" aria-label="暂停"><span aria-hidden="true">Ⅱ</span> <kbd>ESC</kbd></button>
+      </div>
+
+      <div id="reticle" class="reticle" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i></div>
+      <div id="hit-feedback" class="hit-feedback" aria-hidden="true">×</div>
+      <div id="range-toast" class="range-toast" aria-live="polite"></div>
+
+      <div class="hud-bottom">
+        <div class="input-box">
+          <div class="input-pill"><span class="lamp" data-camera-lamp></span><span id="game-input-state">键鼠输入</span></div>
+          <div id="gesture-readout" class="gesture-readout" hidden>
+            <span><b>右手</b> <span id="right-state">等待入镜</span></span>
+            <span><b>左手</b> <span id="left-state">等待入镜</span></span>
+          </div>
+          <div id="keyboard-hint" class="key-hints"><span><kbd>R</kbd> 换弹</span><span><kbd>Q</kbd> 切换</span><span><kbd>F</kbd> 检视</span></div>
+        </div>
+        <div class="energy"><span id="emitter-name">ARC / 脉冲</span><div><strong id="ammo">12</strong><small id="capacity"> / 12</small></div><div id="energy-bar" class="energy-bar"></div></div>
+      </div>
+    </div>
+
+    <aside id="preview" class="camera-feed" hidden aria-label="本地摄像头预览">
+      <div class="video-wrap"><video id="camera-video" autoplay playsinline muted></video><canvas id="landmark-overlay" aria-hidden="true"></canvas></div>
+      <div class="preview-title"><span class="lamp on"></span> 实时 <button id="hide-preview" type="button" aria-label="隐藏摄像头小窗">–</button></div>
+    </aside>
+
+    <dialog id="guide" aria-labelledby="guide-title" class="overlay">
+      <div class="overlay-head"><div><p class="eyebrow">CONTROLS</p><h2 id="guide-title">操作指南</h2></div><button class="close" data-close aria-label="关闭">×</button></div>
+      <p class="body-copy">双手移入画面，右手放在身体右侧。保持肩膀放松，从小幅度移动开始。</p>
+      <div id="gesture-guide" class="gesture-guide"></div>
+      <div class="dialog-foot"><span class="key-hints"><kbd>左键</kbd> 射击 <kbd>右键</kbd> 开镜 <kbd>ESC</kbd> 暂停</span><button class="button secondary" data-close>返回</button></div>
+    </dialog>
+
+    <dialog id="camera" aria-labelledby="camera-title" class="overlay">
+      <div class="overlay-head"><div><p class="eyebrow">HAND TRACKING</p><h2 id="camera-title">手势与校准</h2></div><button class="close" data-close aria-label="关闭">×</button></div>
+      <p class="body-copy">将右手掌心放在舒适的中间位置，保持不捏合，再点击校准。键鼠可随时启用。</p>
+      <div id="camera-preview-slot"></div>
+      <p id="camera-status" class="cal-status" role="status"><span class="lamp"></span><span>摄像头未开启</span></p>
+      <div class="dialog-foot camera-actions">
+        <button class="button secondary" id="camera-toggle">开启摄像头</button>
+        <button class="button secondary" id="calibrate" disabled>校准中心</button>
+        <button class="button primary" id="camera-ready" disabled>确认 <span aria-hidden="true">↗</span></button>
+      </div>
+    </dialog>
+
+    <dialog id="settings" aria-labelledby="settings-title" class="overlay small">
+      <div class="overlay-head"><div><p class="eyebrow">PREFERENCES</p><h2 id="settings-title">设置</h2></div><button class="close" data-close aria-label="关闭">×</button></div>
+      <label class="setting"><span>音量</span><input id="volume" type="range" min="0" max="100" step="1"><output for="volume"></output></label>
+      <label class="setting"><span>手势灵敏度</span><input id="sensitivity" type="range" min="0.65" max="1.65" step="0.01"><output for="sensitivity"></output></label>
+      <label class="setting"><span>画质</span><select id="quality"><option value="performance">流畅</option><option value="balanced">均衡</option><option value="high">高</option></select></label>
+      <label class="setting"><span>实时手势状态</span><input id="show-status" type="checkbox"></label>
+      <label class="setting"><span>关键点叠层</span><input id="show-debug" type="checkbox"></label>
+      <label class="setting"><span>摄像头小窗</span><select id="preview-size"><option value="off">关闭</option><option value="small">缩小</option><option value="large">录屏</option></select></label>
+      <div class="dialog-foot"><button class="button secondary" data-open="camera">摄像头与校准</button><button class="button primary" data-close>完成</button></div>
+    </dialog>
+
+    <dialog id="pause-screen" aria-labelledby="pause-screen-title" class="overlay small">
+      <div class="overlay-head"><div><p class="eyebrow">FREE RANGE</p><h2 id="pause-screen-title">已暂停</h2></div><button class="close" data-action="resume" aria-label="继续">×</button></div>
+      <div class="pause-list">
+        <button class="button primary" data-action="resume">继续训练 <span aria-hidden="true">↗</span></button>
+        <button class="button secondary" data-open="settings">设置</button>
+        <button class="button secondary" data-open="guide">操作指南</button>
+        <button class="button secondary" data-action="reset">重置统计</button>
+        <button class="button secondary" data-action="end">结束本次训练</button>
+      </div>
+    </dialog>
+
+    <dialog id="result" aria-labelledby="result-title" class="overlay">
+      <div class="overlay-head"><div><p class="eyebrow">SESSION COMPLETE</p><h2 id="result-title">训练结束</h2></div><button class="close" data-action="menu" aria-label="返回菜单">×</button></div>
+      <section id="result-stats" class="result-stats" aria-label="本次成绩"></section>
+      <div class="dialog-foot"><button class="button secondary" data-action="menu">返回菜单</button><button class="button primary" data-action="new">再来一局 <span aria-hidden="true">↗</span></button></div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
