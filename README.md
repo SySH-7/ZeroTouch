@@ -1,5 +1,7 @@
 # ZeroTouch
 
+**English** | [简体中文](README.zh-CN.md)
+
 A browser-based, hands-free target range powered by a webcam and real-time hand tracking. Explore an industrial training hall in arcade or immersive view, with mouse and keyboard as an alternative.
 
 ![ZeroTouch main menu](docs/screenshots/menu.jpg)
